@@ -8,7 +8,8 @@ interface CommandLike {
 interface CommandItem {
   description(d: string): CommandItem;
   option(flags: string, desc: string, def?: string): CommandItem;
-  action(fn: (...args: unknown[]) => void | Promise<void>): CommandItem;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  action(fn: (...args: any[]) => void | Promise<void>): CommandItem;
 }
 function handleError(e: unknown): never {
   console.error(`Error: ${e instanceof Error ? e.message : String(e)}`);
@@ -24,7 +25,7 @@ export function registerXCommands(xCmd: CommandLike) {
 
   // search
   xCmd.command('search <query>').description('Search X/Twitter tweets')
-    .option('-t, --type <type>', 'Top, Latest, Media, People, Lists', 'Latest')
+    .option('-t, --type <type>', 'Top, Latest', 'Latest')
     .option('-l, --limit <n>', 'Max results', '20')
     .option(cursorOpt, cursorDesc)
     .option(fmt, fmtDesc, fmtDef)

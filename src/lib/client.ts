@@ -2,7 +2,7 @@ import { getApiKey, getBaseUrl } from './config.js';
 
 /**
  * HTTP client for the AI API Key /v1/* endpoints.
- * Covers all 18 endpoints (14 X + 4 Reddit). All GET.
+ * Covers all 14 X endpoints. All GET.
  * Types synced with apps/unified-api/src/lib/upstreams/types.ts.
  */
 
@@ -17,7 +17,10 @@ function getHeaders(): Record<string, string> {
   if (!apiKey) {
     throw new Error('Not authenticated. Run `aiapikey login` first, or set AIAPIKEY_API_KEY env var.');
   }
-  return { Authorization: `Bearer ${apiKey}` };
+  return {
+    Authorization: `Bearer ${apiKey}`,
+    'User-Agent': 'aiapikey-cli/0.5.0',
+  };
 }
 
 async function request<T>(path: string, params?: Record<string, string | number | undefined>): Promise<T> {
@@ -115,7 +118,7 @@ export interface XThreadItem {
 
 export async function searchX(
   query: string,
-  searchType: 'Top' | 'Latest' | 'Media' | 'People' | 'Lists' = 'Latest',
+  searchType: 'Top' | 'Latest' = 'Latest',
   cursor?: string,
 ): Promise<{ query: string; searchType: string; tweets: Tweet[]; nextCursor?: string; previousCursor?: string }> {
   return request('/v1/x/search', { query, searchType, cursor });
@@ -172,52 +175,4 @@ export async function getXListTimeline(listId: string, cursor?: string): Promise
 
 export async function getXTrends(country = 'UnitedStates'): Promise<{ woeid: string; trends: XTrend[] }> {
   return request('/v1/x/trends', { country });
-}
-
-// ============ Reddit (4 endpoints) ============
-
-export interface RedditPost {
-  id: string;
-  title: string;
-  text: string;
-  score: number;
-  comments: number;
-  url: string;
-  createdAt: string;
-  isSelf: boolean;
-}
-
-export interface RedditComment {
-  id: string;
-  author: string;
-  score: number;
-  body: string;
-  createdAt: string;
-}
-
-export interface RedditSubreddit {
-  name: string;
-  title: string;
-  description: string;
-  subscribers: number;
-  activeUsers: number | null;
-  createdAt: string;
-  isOver18: boolean;
-  icon: string;
-}
-
-export async function searchReddit(q: string, subreddit?: string, limit = 25): Promise<{ subreddit: string; posts: RedditPost[] }> {
-  return request('/v1/reddit/search', { q, subreddit, limit });
-}
-
-export async function getRedditSubreddit(name: string): Promise<RedditSubreddit> {
-  return request('/v1/reddit/subreddits', { name });
-}
-
-export async function listRedditPosts(name: string, sort?: string, time?: string, limit = 25): Promise<{ subreddit: string; posts: RedditPost[] }> {
-  return request('/v1/reddit/subreddits/posts', { name, sort, time, limit });
-}
-
-export async function getRedditComments(id: string, limit = 25): Promise<{ postId: string; comments: RedditComment[] }> {
-  return request('/v1/reddit/posts/comments', { id, limit });
 }

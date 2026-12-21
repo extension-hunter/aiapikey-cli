@@ -1,6 +1,6 @@
 # @aiapikey/cli
 
-> Unified API for X/Twitter and Reddit data. Search tweets, get user profiles, fetch Reddit posts — all with one API key.
+> Public data API CLI & SDK for X / Twitter. Fetch timelines, user profiles, tweets, threads, followers, lists, and trends — all with one API key.
 
 ## Install
 
@@ -14,9 +14,9 @@ npm install -g @aiapikey/cli
 # Authenticate
 aiapikey login --key ua_live_xxxxxxxxxxxx
 
-# Search X
-aiapikey x search "AI agents lang:en"
-aiapikey x search "build in public" --type Top --format table
+# Get user timeline
+aiapikey x timeline elonmusk
+aiapikey x timeline elonmusk --format table
 
 # Get user info
 aiapikey x user --username elonmusk
@@ -28,11 +28,6 @@ aiapikey x thread 1840123456789
 
 # Trending topics
 aiapikey x trends --country UnitedStates
-
-# Search Reddit
-aiapikey reddit search "side project ideas" --subreddit startup
-aiapikey reddit posts startup --sort top --time week --limit 10
-aiapikey reddit comments 1abc23
 ```
 
 ## Commands
@@ -41,7 +36,6 @@ aiapikey reddit comments 1abc23
 
 | Command | Description |
 |---|---|
-| `x search <query> [--type Top\|Latest\|Media]` | Search tweets. Supports X operators: `lang:en`, `from:user`, `since:2026-01-01` |
 | `x timeline <username>` | Get a user's timeline |
 | `x tweet <id>` | Get a single tweet by ID |
 | `x tweet-replies <id>` | Get replies to a tweet |
@@ -55,15 +49,7 @@ aiapikey reddit comments 1abc23
 | `x trends [--country <name>]` | Get trending topics |
 | `x list-members <listId>` | Get members of a list |
 | `x list-timeline <listId>` | Get tweets from a list |
-
-### Reddit
-
-| Command | Description |
-|---|---|
-| `reddit search <query> [--subreddit <name>]` | Search posts by keyword |
-| `reddit subreddit <name>` | Get subreddit info (subscribers, description, icon) |
-| `reddit posts <subreddit> [--sort hot\|new\|top] [--time week]` | List subreddit posts |
-| `reddit comments <postId>` | Get comments for a post |
+| `x search <query> [--type Top\|Latest]` | Search tweets (`Top` or `Latest`; 0 credits if empty) |
 
 ### Other
 
@@ -87,19 +73,19 @@ All commands support:
 **json** (default) — structured data, ideal for piping:
 
 ```bash
-aiapikey x search "AI" --format json | jq '.tweets[0].text'
+aiapikey x timeline elonmusk --format json | jq '.tweets[0].text'
 ```
 
 **table** — human-readable terminal output:
 
 ```bash
-aiapikey x search "AI" --format table
+aiapikey x timeline elonmusk --format table
 ```
 
 **csv** — for spreadsheets:
 
 ```bash
-aiapikey reddit search "SaaS" --format csv > results.csv
+aiapikey x followers elonmusk --format csv > followers.csv
 ```
 
 **markdown** — for docs and AI consumption:
@@ -111,19 +97,15 @@ aiapikey x trends --format markdown
 ## Use as SDK
 
 ```typescript
-import { searchX, getXUser, searchReddit } from '@aiapikey/cli';
+import { getXTimeline, getXUser } from '@aiapikey/cli';
 
-// Search X
-const results = await searchX('AI agents lang:en', 'Latest');
+// Get timeline
+const results = await getXTimeline('elonmusk');
 console.log(results.tweets[0].text);
 
 // Get user by username
 const user = await getXUser({ username: 'elonmusk' });
 console.log(user.followers);
-
-// Search Reddit
-const posts = await searchReddit('side project ideas', 'startup', 10);
-console.log(posts.posts[0].title);
 ```
 
 ## Pricing
@@ -134,6 +116,7 @@ Get your API key at [aiapikey.ai/dashboard](https://aiapikey.ai/dashboard).
 
 ## Links
 
+- [Status](https://aiapikey.ai/status)
 - [API Documentation](https://aiapikey.ai/docs)
 - [Pricing](https://aiapikey.ai/pricing)
 - [Dashboard](https://aiapikey.ai/dashboard)
